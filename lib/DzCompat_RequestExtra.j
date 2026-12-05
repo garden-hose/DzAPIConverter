@@ -39,15 +39,15 @@ function RequestExtraIntegerDataa takes integer dataType, player whichPlayer, st
             return DzAPI_Map_GetGuildRole(whichPlayer)
         elseif dataType == 26 then // GetServerArchiveEquip
             return DzAPI_Map_GetServerArchiveEquip(whichPlayer, param1)
-        elseif dataType == 29 then // GetUserID (per jassdoc's reforged-dzapi.j; GetPlayerId gives a stable per-match integer instead of 0, which would otherwise collide every player onto the same "user id"
+        elseif dataType == 29 then // GetUserID (per jassdoc's reforged-dzapi.j; a stable non-zero id per account, see DzAPI_Map_GetUserID)
             return DzAPI_Map_GetUserID(whichPlayer)
-        elseif dataType == 28 then // OrpgTrigger (write, return value unused by caller - store flag)
-            call DzServer_Set(whichPlayer, "ORPG_" + param1, param2)
+        elseif dataType == 28 then // OrpgTrigger (write, return value unused by caller - see DzAPI_Map_OrpgTrigger)
+            call DzAPI_Map_OrpgTrigger(whichPlayer, param1)
             return 0
         elseif dataType == 30 then // GetPlatformVIP - 1 unless set locally, see the header of DzCompat_Platform.j
             return DzAPI_Map_GetPlatformVIP(whichPlayer)
-        elseif dataType == 33 then // UseConsumablesItem (write, return value unused by caller)
-            if DzAPI_Map_ConsumeMallItem(whichPlayer, param1, 1) then
+        elseif dataType == 33 then // UseConsumablesItem (write, return value unused by caller - see DzAPI_Map_UseConsumablesItem)
+            if DzServer_UseConsumablesItem(whichPlayer, param1) then
                 return 1
             endif
             return 0
