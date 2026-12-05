@@ -21,6 +21,8 @@ globals
     // DzGroupGetCount: one scratch group made at map init (no per-call handle) and the live-unit counter
     group     gDzCompatGroupCountTmp = CreateGroup()
     integer   gDzCompatGroupCountN = 0
+    // DzSetWidgetSpriteScale: widget -> unit through a hashtable slot (Load*Handle checks the handle type)
+    hashtable gDzCompatWidgetCast = InitHashtable()
 endglobals
 
     function DzCompat_OnMouseMoveTrack takes nothing returns nothing
@@ -781,6 +783,33 @@ endglobals
         return u
     endfunction
 
+    // The unit's basic attack ability (KK docs: "Get Attack Ability", meant to be passed to
+    // DzAttackAbilityEndCooldown). Every unit that can attack carries the 'Aatk' ability in
+    // Reforged too (BlzUnitHideAbility(u, 'Aatk', true) hides its button in game); null for a
+    // unit without an attack.
+    function DzGetAttackAbility takes unit whichUnit returns ability
+        if whichUnit == null then
+            return null
+        endif
+        return BlzGetUnitAbility(whichUnit, 'Aatk')
+    endfunction
+
+    // [APPROX] KK docs: "Set Unit Scale" - scales the unit's model. Reforged scales units only
+    // (SetUnitScale); an item or destructable passed here is left as it is.
+    function DzSetWidgetSpriteScale takes widget whichUnit, real scale returns nothing
+        local unit u
+        if whichUnit == null then
+            return
+        endif
+        call SaveWidgetHandle(gDzCompatWidgetCast, 0, 0, whichUnit)
+        set u = LoadUnitHandle(gDzCompatWidgetCast, 0, 0)
+        call RemoveSavedHandle(gDzCompatWidgetCast, 0, 0)
+        if u != null then
+            call SetUnitScale(u, scale, scale, scale)
+            set u = null
+        endif
+    endfunction
+
     // ---- [APPROX] attack-ability cooldown reset (Reforged 3.0+) --------------
     // DzAttackAbilityEndCooldown only receives an `ability` handle - but the
     // real native that can reset a cooldown, BlzSetUnitAbilityCooldownRemaining
@@ -802,9 +831,10 @@ endglobals
     //    cooldown of *any* genuine ability handle it's given (orb effects,
     //    channel-based attacks, etc.), but if DzGetAttackAbility() elsewhere
     //    in your map is only a stub that returns null/0, there's nothing
-    //    real for this to find. If you can tell me what DzGetAttackAbility()
-    //    is actually meant to return for a given unit, I can implement that
-    //    native too and confirm this pairing end-to-end.
+    //    real for this to find. DzGetAttackAbility (below) now returns the
+    //    unit's 'Aatk' ability handle, so the pair finds the unit; whether
+    //    clearing the 'Aatk' cooldown also clears the weapon cooldown in
+    //    Reforged has not been measured in game.
 
     function DzAttackAbilityEndCooldown takes ability whichHandle returns nothing
         local rect worldBounds = GetWorldBounds()
