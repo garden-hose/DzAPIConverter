@@ -158,6 +158,23 @@ function DzAPI_Map_ConsumeMallItem takes player whichPlayer, string key, integer
     return true
 endfunction
 
+// "Use Map Mall Item (Game-Count)" (KK docs): takes one use of a game-count item, and only once per
+// game however often the map calls it. The once-per-game mark is kept in the session store.
+function DzServer_UseConsumablesItem takes player whichPlayer, string key returns boolean
+    if DzCompat_Session_Get(whichPlayer, "USEC_" + key) == "1" then
+        return true
+    endif
+    if not DzAPI_Map_ConsumeMallItem(whichPlayer, key, 1) then
+        return false
+    endif
+    call DzCompat_Session_Put(whichPlayer, "USEC_" + key, "1")
+    return true
+endfunction
+
+function DzAPI_Map_UseConsumablesItem takes player whichPlayer, string key returns nothing
+    call DzServer_UseConsumablesItem(whichPlayer, key)
+endfunction
+
 function DzAPI_Map_LocalGrantMallItem takes player whichPlayer, string key, integer count returns nothing
     local integer have = DzServer_GetInt(whichPlayer, "MALLC_" + key, 0)
     call DzServer_SetInt(whichPlayer, "MALLC_" + key, have + count)
@@ -254,8 +271,25 @@ function DzAPI_Map_LocalCompleteAchievement takes player whichPlayer, string key
     call DzServer_SetBool(whichPlayer, "ACH_" + key, true)
 endfunction
 
+// BOSS kill drops (KK docs: "Trigger BOSS Kill", "BOSS Kill Drop Qty"). The map reports the kill with
+// DzAPI_Map_OrpgTrigger, then reads how many drops the server rolled for that BossKey with
+// DzAPI_Map_GetServerArchiveEquip. A kill is an event of the current game, so it is kept in the
+// session store, not in the archive: one drop for each BossKey reported in this game, 0 before the
+// kill, as a server that is there would answer (it was 0 always, so a map never got a boss drop).
+// DzAPI_Map_LocalSetServerArchiveEquip still overrides the count per player.
+function DzAPI_Map_OrpgTrigger takes player whichPlayer, string key returns nothing
+    call DzCompat_Session_Put(whichPlayer, "ORPG_" + key, "1")
+endfunction
+
 function DzAPI_Map_GetServerArchiveEquip takes player whichPlayer, string key returns integer
-    return DzServer_GetInt(whichPlayer, "EQUIP_" + key, 0)
+    local string s = DzServer_Get(whichPlayer, "EQUIP_" + key)
+    if s != null and s != "" then
+        return S2I(s)
+    endif
+    if DzCompat_Session_Get(whichPlayer, "ORPG_" + key) == "1" then
+        return 1
+    endif
+    return 0
 endfunction
 
 function DzAPI_Map_GetServerArchiveDrop takes player whichPlayer, string key returns string
@@ -306,10 +340,25 @@ function DzAPI_Map_LocalSetMapConfig takes string key, string value returns noth
     call DzServer_Set(Player(PLAYER_NEUTRAL_PASSIVE), "CFG_" + key, value)
 endfunction
 
+// The platform account id: a positive number that stays the same for the account. It was the slot
+// number, so the first player (slot 0) read 0 - the "no account" answer - and the id of everyone
+// changed with the slot they joined in, which loses data a map keys by user id. It is now taken from
+// the player's name (the same on every machine, nothing local), never 0; a USERID set in the
+// archive still wins.
 function DzAPI_Map_GetUserID takes player whichPlayer returns integer
     local integer id = DzServer_GetInt(whichPlayer, "USERID", -1)
+    if id >= 0 then
+        return id
+    endif
+    if whichPlayer == null then
+        return 0
+    endif
+    set id = StringHash("DzUserID:" + GetPlayerName(whichPlayer))
     if id < 0 then
-        return GetPlayerId(whichPlayer)
+        set id = -(id + 1)
+    endif
+    if id == 0 then
+        set id = 1
     endif
     return id
 endfunction
