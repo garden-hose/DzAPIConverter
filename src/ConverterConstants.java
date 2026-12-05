@@ -44,6 +44,7 @@ final class ConverterConstants {
         "DzGetMouseTerrainX", "DzGetMouseTerrainY", "DzGetMouseTerrainZ", 
         "DzUnitChangeAlpha", "DzUnitDisableAttack", "DzUnitSilence", "DzUnitSetCanSelect", "DzUnitSetTargetable",
         "DzUnitSetMoveType",
+        "DzGetAttackAbility", "DzSetWidgetSpriteScale",
         "DzGetSelectedLeaderUnit", "DzGetItemAbility", "DzSetUnitName", "DzGetUnitCollisionSize", "DzGetUnitZ", "DzKillUnit",
         "DzSetMousePos", "DzSetUnitPosition", "DzSetUnitXY", "DzGetLocale",
         "DzSetUnitMissileSpeed", "DzSetUnitMissileArc", "DzSetUnitMissileHoming", "DzSetUnitMissileModel",
@@ -99,6 +100,7 @@ final class ConverterConstants {
         "DzSetUnitAbilityArt", "DzGetUnitAbilityArt", "DzSetUnitAbilityButtonPos", "DzAbilitySetStringData",
         "DzAbilitySetEnable",
         "DzGetUnitAbilityIsDisabled", "DzGetUnitAbilityDisabledCount", "DzGetUnitAbilityMaxCool",
+        "DzUnitGetLevel", "DzRemovePlayerTechResearched",
         // DzCompat_StringBit.j
         "DzBitAnd", "DzBitOr", "DzBitXor", "DzBitNot", "DzBitShiftLeft", "DzBitShiftRight",
         "DzBitGetByte", "DzBitSetByte", "DzBitGet", "DzBitSet", "DzBitToInt",
@@ -158,6 +160,13 @@ final class ConverterConstants {
         // DzCompat_Platform.j - platform answers the real client registers as natives (lobby, VIP, public archive)
         "DzAPI_Map_IsRPGLobby", "DzAPI_Map_IsRedVIP", "DzAPI_Map_IsBlueVIP", "DzAPI_Map_GetPlatformVIP",
         "DzAPI_Map_SavePublicArchive", "DzAPI_Map_GetPublicArchive",
+        // DzCompat_Platform.j - the rest of the DzAPI_Map_* that kkapi_local_plugin.dll registers as natives
+        "DzAPI_Map_MissionComplete", "DzAPI_Map_Stat_SetStat", "DzAPI_Map_Ladder_SetStat",
+        "DzAPI_Map_Ladder_SetPlayerStat", "DzAPI_Map_GetGameStartTime", "DzAPI_Map_IsRPGLadder",
+        "DzAPI_Map_GetMatchType", "DzAPI_Map_GetLadderLevel", "DzAPI_Map_GetLadderRank",
+        "DzAPI_Map_GetMapLevelRank", "DzAPI_Map_GetGuildRole", "DzAPI_Map_GetMapConfig",
+        "DzAPI_Map_GetServerArchiveEquip", "DzAPI_Map_GetServerArchiveDrop", "DzAPI_Map_GetUserID",
+        "DzAPI_Map_OrpgTrigger", "DzAPI_Map_UseConsumablesItem",
 		// DzCompat_Core.j - a native that some environments (YDWE / AI script natives) provide
         "UnitAlive", "DzF2I", "DzI2F", "DzK2I", "DzI2K",
         // DzCompat_JN.j - JN (JassNative) strings, base64, stopwatch, casts, login answers
