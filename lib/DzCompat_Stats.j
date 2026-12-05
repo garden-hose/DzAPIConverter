@@ -480,3 +480,15 @@
         return LoadInteger(gDzCompatTextTagStateTable, GetHandleId(t), 2)
     endfunction
 
+    // The unit's level: the hero level for a hero, the level field for any other unit
+    // (registered by kkapi_local_plugin.dll; the game's own GetUnitLevel answers both).
+    function DzUnitGetLevel takes unit whichUnit returns integer
+        return GetUnitLevel(whichUnit)
+    endfunction
+
+    // Takes levels of a researched upgrade away from a player (registered by
+    // kkapi_local_plugin.dll as (player, integer, integer)); Reforged has the same native.
+    function DzRemovePlayerTechResearched takes player whichPlayer, integer techid, integer removelevels returns nothing
+        call BlzDecPlayerTechResearched(whichPlayer, techid, removelevels)
+    endfunction
+
